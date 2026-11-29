@@ -139,7 +139,7 @@
 
 .home-hero__button--primary {
   background: var(--color-pink-400);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
   box-shadow: 0 3px 0 var(--color-pink-300);
 }
 
@@ -337,7 +337,7 @@
   height: 1.9rem;
   border-radius: 0.2rem;
   background: var(--color-pink-100);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
 }
 
 .home-section__header {
@@ -367,7 +367,7 @@
 }
 
 .home-section__link:hover {
-  color: var(--color-ink);
+  color: var(--color-ink-text);
   transform: translateX(3px);
 }
 
@@ -494,7 +494,7 @@
 .home-review__rating {
   display: flex;
   gap: 0.25rem;
-  color: var(--color-ink);
+  color: var(--color-ink-text);
   font-size: 0.85rem;
 }
 

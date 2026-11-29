@@ -58,7 +58,7 @@
   letter-spacing: 0.01em;
   text-transform: none;
   background: var(--color-pink-400);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
 }
 
 .product-card__badge {
@@ -187,7 +187,7 @@
   border: none;
   border-radius: 0.2rem;
   background: var(--color-pink-400);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
   padding: 0.8rem 1rem;
   font-size: 0.82rem;
   font-weight: 800;

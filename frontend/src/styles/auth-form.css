@@ -41,16 +41,21 @@
   text-transform: uppercase;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.button:hover {
-  transform: translateY(-1px);
+  color: var(--color-ink-button);
 }
 
 .button.primary {
   background: #f7bfd0;
-  color: #3d2d3d;
+  color: var(--color-ink-button);
   box-shadow: 0 14px 24px rgba(247, 191, 208, 0.45);
+  transition: .2s ease;
+}
+
+.button.primary:hover {
+  background: var(--color-pink-300);
+  transform: translateY(2px);
+  color: var(--color-ink-text);
+  transition: .2s ease;
 }
 
 .main-container {
@@ -212,7 +217,7 @@
 
 .auth-page {
   background: var(--color-paper-muted);
-  color: #2d2433;
+  color: var(--color-ink-text);
 }
 
 .auth-page .glow {

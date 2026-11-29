@@ -87,7 +87,7 @@
 }
 
 .not-found-page {
-  color: var(--color-ink);
+  color: var(--color-ink-text);
 }
 
 .not-found-card {
@@ -101,14 +101,14 @@
   border-color: var(--color-line);
   border-radius: 0.2rem;
   background: var(--color-paper-pink);
-  color: var(--color-ink);
+  color: var(--color-ink-text);
   font-size: 0.78rem;
   letter-spacing: 0.02em;
   text-transform: none;
 }
 
 .not-found-card__title {
-  color: var(--color-ink);
+  color: var(--color-ink-text);
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: 500;
   letter-spacing: -0.035em;
@@ -122,13 +122,17 @@
   border-color: var(--color-pink-dark);
   border-radius: 0.25rem;
   background: var(--color-pink-dark);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
   box-shadow: 0 2px 0 var(--color-pink-300);
+  transition: .2s ease;
 }
 
 .not-found-card__link:hover {
   background: var(--color-pink-300);
   box-shadow: 0 1px 0 var(--color-pink-300);
+  transform: translateY(2px);
+  color: var(--color-ink-text);
+  transition: .2s ease;
 }
 
 .not-found-card__link:focus-visible {
