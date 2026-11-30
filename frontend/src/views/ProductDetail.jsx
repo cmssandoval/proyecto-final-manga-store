@@ -22,6 +22,7 @@ const ProductDetail = () => {
   } = useUserContext();
 
   const product = mangas.find((manga) => manga.slug === slug);
+  const wishlisted = isWishlisted(product.id);
 
   const handleGoBack = () => {
     if (location.state?.from) {
@@ -163,7 +164,10 @@ const ProductDetail = () => {
                 disabled={isUpdatingWishlist(product.id)}
                 onClick={handleToggleWishlist}
               >
-                <FontAwesomeIcon icon={faHeart} />
+                <FontAwesomeIcon
+                  icon={faHeart} 
+                  className={`product-card__wish-icon ${( wishlisted && "text-pink-400")}`}
+                />
                 {isWishlisted(product.id)
                   ? isUpdatingWishlist(product.id) ? 'Quitando...' : 'Quitar de Wishlist'
                   : isUpdatingWishlist(product.id) ? 'Agregando...' : 'Añadir a Wishlist'}
