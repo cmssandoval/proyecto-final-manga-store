@@ -92,7 +92,10 @@ const ProductCard = ({ product, onAddToCart }) => {
           disabled={isUpdating}
           onClick={handleToggleWishlist}
         >
-          <FontAwesomeIcon icon={faHeart} className="product-card__wish-icon" />
+          <FontAwesomeIcon
+            icon={faHeart} 
+            className={`product-card__wish-icon ${( wishlisted && "text-pink-400")}`}
+          />
           {isUpdating
             ? wishlisted ? 'Quitando...' : 'Agregando...'
             : wishlisted ? 'Quitar de Wishlist' : 'Añadir a Wishlist'}
