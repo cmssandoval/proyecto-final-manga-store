@@ -129,7 +129,7 @@
   border: 1px solid var(--color-line);
   border-radius: 0.2rem;
   background: var(--color-paper-pink);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
   font-size: 1.1rem;
   cursor: pointer;
   transition: background-color 0.18s ease, transform 0.18s ease;
@@ -253,7 +253,7 @@
   border: 0;
   border-radius: 0.25rem;
   background: var(--color-pink-400);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
   padding: 0.8rem 1rem;
   font-size: 0.86rem;
   font-weight: 800;

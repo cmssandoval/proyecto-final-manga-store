@@ -4,6 +4,7 @@ import axiosClient from '../api/axiosClient.js';
 import useUserContext from '../hooks/useUserContext.js';
 
 const GUEST_CART_STORAGE_KEY = 'cartItems';
+const GUEST_CART_SYNC_ID_STORAGE_KEY = 'cartItemsSyncId';
 
 const readGuestCart = () => {
   const storedCart = localStorage.getItem(GUEST_CART_STORAGE_KEY);
@@ -14,6 +15,15 @@ const readGuestCart = () => {
     throw new Error('El carrito guardado no tiene un formato válido.');
   }
   return items;
+};
+
+const getGuestCartSyncId = () => {
+  const storedId = localStorage.getItem(GUEST_CART_SYNC_ID_STORAGE_KEY);
+  if (storedId) return storedId;
+
+  const syncId = crypto.randomUUID();
+  localStorage.setItem(GUEST_CART_SYNC_ID_STORAGE_KEY, syncId);
+  return syncId;
 };
 
 const normalizeApiCart = (cart) => {
@@ -42,6 +52,8 @@ const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([]);
   const [isCartLoading, setIsCartLoading] = useState(true);
   const [cartError, setCartError] = useState('');
+  const [isGuestCartSyncPending, setIsGuestCartSyncPending] = useState(false);
+  const [cartSyncAttempt, setCartSyncAttempt] = useState(0);
   const cartItemsRef = useRef([]);
   const sessionVersionRef = useRef(0);
   const cartRevisionRef = useRef(0);
@@ -50,6 +62,7 @@ const CartProvider = ({ children }) => {
   const commitCartItems = (nextItems) => {
     if (!token) {
       localStorage.setItem(GUEST_CART_STORAGE_KEY, JSON.stringify(nextItems));
+      localStorage.removeItem(GUEST_CART_SYNC_ID_STORAGE_KEY);
     }
     cartItemsRef.current = nextItems;
     setCartItems(nextItems);
@@ -59,6 +72,8 @@ const CartProvider = ({ children }) => {
     let isCurrent = true;
     const sessionVersion = ++sessionVersionRef.current;
     const cartRevision = cartRevisionRef.current;
+    let guestItems = [];
+    let fingerprint = '';
 
     const loadCart = async () => {
       setIsCartLoading(true);
@@ -66,7 +81,8 @@ const CartProvider = ({ children }) => {
 
       try {
         if (!token) {
-          const guestItems = readGuestCart();
+          guestItems = readGuestCart();
+          setIsGuestCartSyncPending(false);
           if (isCurrent && sessionVersion === sessionVersionRef.current) {
             cartItemsRef.current = guestItems;
             setCartItems(guestItems);
@@ -74,30 +90,58 @@ const CartProvider = ({ children }) => {
           return;
         }
 
-        const guestItems = readGuestCart();
+        guestItems = readGuestCart();
         let response;
 
         if (guestItems.length > 0) {
-          const fingerprint = JSON.stringify(
+          setIsGuestCartSyncPending(true);
+          fingerprint = JSON.stringify(
             guestItems.map(({ id, quantity }) => ({ id, quantity })),
           );
+          const syncId = getGuestCartSyncId();
           const pendingSync = guestSyncRef.current;
 
-          if (pendingSync?.token === token && pendingSync.fingerprint === fingerprint) {
+          if (
+            pendingSync?.token === token
+            && pendingSync.fingerprint === fingerprint
+            && pendingSync.syncId === syncId
+          ) {
             response = await pendingSync.promise;
           } else {
             const promise = axiosClient.post('/cart/sync', {
+              syncId,
               items: guestItems.map((item) => ({
                 mangaId: item.id,
                 quantity: item.quantity,
-              })),
+              })).sort((left, right) => left.mangaId.localeCompare(right.mangaId)),
             });
-            guestSyncRef.current = { token, fingerprint, promise };
+            guestSyncRef.current = { token, fingerprint, syncId, promise };
             response = await promise;
           }
 
-          localStorage.removeItem(GUEST_CART_STORAGE_KEY);
+          const nextItems = normalizeApiCart(response.data?.cart);
+          if (
+            isCurrent &&
+            sessionVersion === sessionVersionRef.current
+          ) {
+            if (cartRevision === cartRevisionRef.current) {
+              localStorage.removeItem(GUEST_CART_STORAGE_KEY);
+              localStorage.removeItem(GUEST_CART_SYNC_ID_STORAGE_KEY);
+              setIsGuestCartSyncPending(false);
+              cartItemsRef.current = nextItems;
+              setCartItems(nextItems);
+            } else {
+              setCartError('El carrito cambió durante la sincronización. Reinténtala.');
+              setIsGuestCartSyncPending(true);
+              cartItemsRef.current = guestItems;
+              setCartItems(guestItems);
+            }
+          }
+          guestSyncRef.current = null;
+          return;
         } else {
+          localStorage.removeItem(GUEST_CART_SYNC_ID_STORAGE_KEY);
+          setIsGuestCartSyncPending(false);
           response = await axiosClient.get('/cart');
         }
 
@@ -113,13 +157,22 @@ const CartProvider = ({ children }) => {
       } catch (error) {
         if (
           isCurrent &&
-          sessionVersion === sessionVersionRef.current &&
-          cartRevision === cartRevisionRef.current
+          sessionVersion === sessionVersionRef.current
         ) {
           const message = getErrorMessage(error);
           setCartError(message);
 
-          if (token) {
+          if (token && guestItems.length > 0) {
+            if (
+              guestSyncRef.current?.token === token
+              && guestSyncRef.current.fingerprint === fingerprint
+            ) {
+              guestSyncRef.current = null;
+            }
+            setIsGuestCartSyncPending(true);
+            cartItemsRef.current = guestItems;
+            setCartItems(guestItems);
+          } else if (token && cartRevision === cartRevisionRef.current) {
             try {
               const response = await axiosClient.get('/cart');
               const serverItems = normalizeApiCart(response.data?.cart);
@@ -141,8 +194,7 @@ const CartProvider = ({ children }) => {
       } finally {
         if (
           isCurrent &&
-          sessionVersion === sessionVersionRef.current &&
-          cartRevision === cartRevisionRef.current
+          sessionVersion === sessionVersionRef.current
         ) {
           setIsCartLoading(false);
         }
@@ -154,11 +206,15 @@ const CartProvider = ({ children }) => {
     return () => {
       isCurrent = false;
     };
-  }, [token]);
+  }, [token, cartSyncAttempt]);
 
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
 
   const addToCart = async (product) => {
+    if (isGuestCartSyncPending) {
+      throw new Error('Primero debes sincronizar el carrito de invitado.');
+    }
+
     const rawPrice = String(product?.price ?? '').replace(/[^\d.-]/g, '');
     const price = rawPrice ? Number(rawPrice) : Number.NaN;
     const name = product?.title || product?.name;
@@ -215,6 +271,10 @@ const CartProvider = ({ children }) => {
   };
 
   const removeFromCart = async (productId) => {
+    if (isGuestCartSyncPending) {
+      throw new Error('Primero debes sincronizar el carrito de invitado.');
+    }
+
     const item = cartItemsRef.current.find((cartItem) => cartItem.id === productId);
     if (!item) return false;
 
@@ -242,6 +302,10 @@ const CartProvider = ({ children }) => {
   };
 
   const updateQuantity = async (productId, quantity) => {
+    if (isGuestCartSyncPending) {
+      throw new Error('Primero debes sincronizar el carrito de invitado.');
+    }
+
     if (quantity <= 0) {
       return removeFromCart(productId);
     }
@@ -288,9 +352,8 @@ const CartProvider = ({ children }) => {
       if (token && !remoteAlreadyCleared) {
         await axiosClient.delete('/cart');
       }
-      if (!token || remoteAlreadyCleared) {
-        localStorage.removeItem(GUEST_CART_STORAGE_KEY);
-      }
+      localStorage.removeItem(GUEST_CART_STORAGE_KEY);
+      localStorage.removeItem(GUEST_CART_SYNC_ID_STORAGE_KEY);
     } catch (error) {
       const message = getErrorMessage(error);
       setCartError(message);
@@ -298,10 +361,17 @@ const CartProvider = ({ children }) => {
     }
 
     cartRevisionRef.current += 1;
+    setIsGuestCartSyncPending(false);
     cartItemsRef.current = [];
     setCartItems([]);
     setCartError('');
     setIsCartLoading(false);
+  };
+
+  const retryGuestCartSync = () => {
+    if (isGuestCartSyncPending) {
+      setCartSyncAttempt((attempt) => attempt + 1);
+    }
   };
 
   return (
@@ -310,10 +380,12 @@ const CartProvider = ({ children }) => {
       cartCount,
       isCartLoading,
       cartError,
+      isGuestCartSyncPending,
       addToCart,
       removeFromCart,
       updateQuantity,
       clearCart,
+      retryGuestCartSync,
     }}>
       {children}
     </CartContext.Provider>

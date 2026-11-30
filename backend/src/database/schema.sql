@@ -1,6 +1,7 @@
 SET client_encoding = 'UTF8';
 
 DROP TABLE IF EXISTS cart_items;
+DROP TABLE IF EXISTS cart_sync_requests;
 DROP TABLE IF EXISTS carts;
 DROP TABLE IF EXISTS purchase_order_items;
 DROP TABLE IF EXISTS presales_items;
@@ -178,6 +179,13 @@ CREATE TABLE carts (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT carts_user_id_unique UNIQUE (user_id)
+);
+
+CREATE TABLE cart_sync_requests (
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    request_id UUID NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, request_id)
 );
 
 CREATE TABLE cart_items (

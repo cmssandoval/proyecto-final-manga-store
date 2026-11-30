@@ -76,7 +76,7 @@
   border: 1px solid #f0d9e7;
   border-radius: 9999px;
   background: #fff6fa;
-  color: #564d5a;
+  color: var(--color-ink-text);
   padding: 0.6rem 0.85rem;
   font-size: 0.72rem;
   font-weight: 800;
@@ -88,7 +88,7 @@
 .catalog-filter--active {
   border-color: #edb8ce;
   background: linear-gradient(135deg, #f57daf 0%, #f19ebd 100%);
-  color: #ffffff;
+  color: var(--color-ink-button);
 }
 
 .catalog-sort {
@@ -130,19 +130,11 @@
 
 .catalog-page {
   background: var(--color-paper-muted);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
 }
 
 .catalog-filters__heading {
   padding: 0.25rem 0 0.4rem;
-}
-
-.catalog-filters__eyebrow {
-  color: var(--color-ink);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: none;
 }
 
 .catalog-filters__title {
@@ -185,7 +177,7 @@
 .catalog-filter--active {
   border-color: var(--color-pink-dark);
   background: var(--color-pink-dark);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
 }
 
 .catalog-sort {

@@ -227,7 +227,7 @@
 
 .product-detail-page {
   background: var(--color-paper-muted);
-  color: var(--color-ink);
+  color: var(--color-ink-text);
 }
 
 .product-detail__back-button {
@@ -268,7 +268,7 @@
 
 .product-detail-card__badge--primary {
   background: var(--color-pink-soft);
-  color: var(--color-ink);
+  color: var(--color-ink-text);
 }
 
 .product-detail-card__badge--secondary {
@@ -286,7 +286,7 @@
 .product-detail-card__title,
 .product-detail-card__price,
 .product-detail-empty__title {
-  color: var(--color-ink);
+  color: var(--color-ink-text);
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: 500;
   letter-spacing: -0.035em;
@@ -305,7 +305,7 @@
 }
 
 .product-detail-card__meta-value {
-  color: var(--color-ink);
+  color: var(--color-ink-text);
 }
 
 .product-detail-card__description {
@@ -318,7 +318,7 @@
 
 .product-detail-card__cta--primary {
   background: var(--color-pink-dark);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
   box-shadow: 0 2px 0 var(--color-pink-300);
 }
 
@@ -329,7 +329,7 @@
 }
 
 .product-detail-empty__eyebrow {
-  color: var(--color-ink);
+  color: var(--color-ink-text);
   letter-spacing: 0.02em;
   text-transform: none;
 }
