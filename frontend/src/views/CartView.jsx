@@ -14,6 +14,8 @@ const CartView = () => {
     clearCart,
     isCartLoading,
     cartError,
+    isGuestCartSyncPending,
+    retryGuestCartSync,
   } = useCartContext();
   const { createOrder } = useOrdersContext();
   const { shippingAddress, token } = useUserContext();
@@ -43,6 +45,8 @@ const CartView = () => {
           shippingAddress={shippingAddress}
           isLoading={isCartLoading}
           error={cartError}
+          isGuestCartSyncPending={isGuestCartSyncPending}
+          onRetryGuestCartSync={retryGuestCartSync}
         />
         {cartItems.length > 0 && (
           <Link to="/catalogo" className="cart-page__continue-link">

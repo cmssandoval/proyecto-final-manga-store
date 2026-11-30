@@ -12,7 +12,8 @@
   --color-paper: #fffaf6;
   --color-paper-muted: var(--color-pink-50);
   --color-paper-pink: var(--color-pink-100);
-  --color-ink: white;
+  --color-ink-button: white;
+  --color-ink-text: #342c2f;
   --color-muted: #75676a;
   --color-line: var(--color-pink-200);
   --color-pink: var(--color-pink-300);
@@ -43,7 +44,7 @@ footer.mt-12 {
 footer.mt-12 .bg-linear-to-br {
   border-radius: 0.25rem;
   background: var(--color-pink-50);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
   box-shadow: none;
 }
 
@@ -84,12 +85,12 @@ footer.mt-12 .border-pink-100 {
 }
 
 footer.mt-12 a:hover {
-  color: var(--color-ink);
+  color: var(--color-ink-button);
 }
 
 footer.mt-12 button.bg-linear-to-r {
   background: var(--color-pink-400);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
   box-shadow: 0 2px 0 var(--color-pink-300);
 }
 

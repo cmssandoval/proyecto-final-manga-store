@@ -205,7 +205,7 @@
   border-radius: 0.9rem;
   background: linear-gradient(135deg, #f6bfd4 0%, #e7dfff 100%);
   padding: 0.8rem 1rem;
-  color: #31263a;
+  color: var(--color-ink-button);
   font-size: 0.86rem;
   font-weight: 800;
   text-decoration: none;
@@ -307,6 +307,15 @@
 .orders-empty__link {
   border-radius: 0.25rem;
   background: var(--color-pink-dark);
+  transition: .2s ease;
+}
+
+.orders-empty__link:hover {
+  border-radius: 0.25rem;
+  transform: translateY(2px);
+  background: var(--color-pink-300);
+  color: var(--color-ink-text);
+  transition: .2s ease;
 }
 
 .orders-sync-retry {

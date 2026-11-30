@@ -391,12 +391,13 @@ si se envía, debe ser un entero positivo.
 
 Fusiona los elementos de un carrito invitado en el carrito del usuario
 autenticado. Si un manga ya estaba guardado, suma sus cantidades. La operación
-es atómica: si algún elemento no puede agregarse, no se aplica ninguno.
+es idempotente por `syncId` y limita la cantidad final al stock disponible.
 
 **Solicitud:**
 
 ```json
 {
+  "syncId": "uuid",
   "items": [
     { "mangaId": "uuid", "quantity": 2 }
   ]
@@ -404,10 +405,15 @@ es atómica: si algún elemento no puede agregarse, no se aplica ninguno.
 ```
 
 **Respuesta `200 OK`:** `{ "cart": { "id": "uuid", "items": [] } }`,
-con el carrito fusionado.
+con el carrito fusionado y las cantidades limitadas al stock disponible. Una
+repetición con el mismo `syncId` no vuelve a sumar los artículos.
 
 **Error `400 Bad Request`:** `items` debe ser un arreglo de elementos con
-`mangaId` UUID y `quantity` entero positivo.
+`mangaId` UUID, `quantity` entero positivo y `syncId` UUID.
+
+En bases de datos existentes, aplicar
+`backend/src/database/migrations/20261130_add_cart_sync_requests.sql` antes de
+desplegar esta versión.
 
 ### `PUT /api/cart/:id`
 

@@ -66,6 +66,48 @@ const addItemToCart = async (client, cartId, { mangaId, quantity }) => {
     return result.rows[0];
 };
 
+const syncItemToCart = async (client, cartId, { mangaId, quantity }) => {
+    const mangaResult = await client.query(
+        'SELECT stock FROM mangas WHERE id = $1 FOR UPDATE',
+        [mangaId],
+    );
+    if (!mangaResult.rows[0]) {
+        throw new AppError('Manga not found', 404);
+    }
+
+    const existingResult = await client.query(
+        `SELECT id, quantity
+         FROM cart_items
+         WHERE cart_id = $1 AND manga_id = $2
+         FOR UPDATE`,
+        [cartId, mangaId],
+    );
+    const existingItem = existingResult.rows[0];
+    const mergedQuantity = Math.min(
+        (existingItem?.quantity || 0) + quantity,
+        mangaResult.rows[0].stock,
+    );
+
+    if (mergedQuantity === 0) {
+        if (existingItem) {
+            await client.query('DELETE FROM cart_items WHERE id = $1', [existingItem.id]);
+        }
+        return;
+    }
+
+    if (existingItem) {
+        await client.query(
+            'UPDATE cart_items SET quantity = $1 WHERE id = $2',
+            [mergedQuantity, existingItem.id],
+        );
+    } else {
+        await client.query(
+            'INSERT INTO cart_items (cart_id, manga_id, quantity) VALUES ($1, $2, $3)',
+            [cartId, mangaId, mergedQuantity],
+        );
+    }
+};
+
 class Cart {
     static async findCartById(userId) {
         const cartResult = await pool.query(
@@ -171,12 +213,28 @@ class Cart {
         return result.rowCount > 0;
     }
 
-    static async sync({ userId, items }) {
+    static async sync({ userId, syncId, items }) {
         return withTransaction(async (client) => {
+            const syncRequest = await client.query(
+                `INSERT INTO cart_sync_requests (user_id, request_id)
+                 VALUES ($1, $2)
+                 ON CONFLICT (user_id, request_id) DO NOTHING
+                 RETURNING request_id`,
+                [userId, syncId],
+            );
+            if (!syncRequest.rows[0]) return;
+
             const cartId = await findOrCreateCartId(client, userId);
-            for (const item of items) {
-                await addItemToCart(client, cartId, item);
+            const orderedItems = [...items].sort((left, right) => (
+                left.mangaId.localeCompare(right.mangaId)
+            ));
+            for (const item of orderedItems) {
+                await syncItemToCart(client, cartId, item);
             }
+            await client.query(
+                'UPDATE carts SET updated_at = CURRENT_TIMESTAMP WHERE id = $1',
+                [cartId],
+            );
         });
     }
 }

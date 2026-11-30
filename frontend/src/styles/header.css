@@ -32,14 +32,6 @@
   width: 2.7rem;
   height: 2.7rem;
   border-radius: 0.2rem;
-  background: var(--color-pink-300);
-}
-
-.brand-letter {
-  font-size: 1.15rem;
-  font-weight: 900;
-  letter-spacing: -0.08em;
-  color: #fffaf6;
 }
 
 .brand-copy {
@@ -192,7 +184,7 @@
   border: none;
   border-radius: 0.2rem;
   background: var(--color-pink-400);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
   padding: 0.7rem 1rem;
   font-size: 0.8rem;
   font-weight: 800;

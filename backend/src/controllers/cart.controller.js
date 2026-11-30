@@ -62,7 +62,11 @@ export const syncCart = async (req, res) => {
     const input = parseRequest(syncCartBodySchema, req.body, res);
     if (!input) return;
 
-    await Cart.sync({ userId: req.user.id, items: input.items });
+    await Cart.sync({
+        userId: req.user.id,
+        syncId: input.syncId,
+        items: input.items,
+    });
     const cart = await Cart.findCartById(req.user.id);
     return res.json({ cart });
 };

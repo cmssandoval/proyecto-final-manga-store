@@ -12,6 +12,8 @@ const Cart = ({
   shippingAddress,
   isLoading = false,
   error = '',
+  isGuestCartSyncPending = false,
+  onRetryGuestCartSync,
 }) => {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [addressOption, setAddressOption] = useState(shippingAddress ? 'default' : 'other');
@@ -90,6 +92,10 @@ const Cart = ({
   const handleConfirmCheckout = async (event) => {
     event.preventDefault();
     if (isSubmittingOrder) return;
+    if (isGuestCartSyncPending) {
+      setCheckoutError('Sincroniza el carrito antes de continuar con la compra.');
+      return;
+    }
     const address = addressOption === 'default' ? shippingAddress : alternateAddress.trim();
 
     if (!address) {
@@ -117,7 +123,14 @@ const Cart = ({
     <>
       <div className="cart-page__layout">
         {(error || cartActionError) && (
-          <p role="alert">{cartActionError || error}</p>
+          <div>
+            <p role="alert">{cartActionError || error}</p>
+            {isGuestCartSyncPending && (
+              <button type="button" onClick={onRetryGuestCartSync}>
+                Reintentar sincronización
+              </button>
+            )}
+          </div>
         )}
         <div className="cart-page__items">
           {items.map((item) => (
@@ -140,6 +153,7 @@ const Cart = ({
                       className="cart-item__quantity-button"
                       onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)}
                       aria-label={`Reducir cantidad de ${item.name}`}
+                      disabled={isGuestCartSyncPending}
                     >
                       −
                     </button>
@@ -149,7 +163,7 @@ const Cart = ({
                       className="cart-item__quantity-button"
                       onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)}
                       aria-label={`Aumentar cantidad de ${item.name}`}
-                      disabled={item.quantity >= item.stock}
+                      disabled={isGuestCartSyncPending || item.quantity >= item.stock}
                     >
                       +
                     </button>
@@ -158,6 +172,7 @@ const Cart = ({
                     type="button"
                     className="cart-item__remove-button"
                     onClick={() => handleRemoveItem(item.id)}
+                    disabled={isGuestCartSyncPending}
                   >
                     Eliminar
                   </button>
@@ -198,6 +213,7 @@ const Cart = ({
             type="button"
             className="cart-checkout-button"
             onClick={openCheckout}
+            disabled={isGuestCartSyncPending}
           >
             Continuar compra
           </button>

@@ -343,7 +343,7 @@
 .profile-avatar {
   border-radius: 0.3rem;
   background: var(--color-pink-100);
-  color: var(--color-ink);
+  color: var(--color-ink-text);
   box-shadow: 3px 4px 0 #e8deda;
 }
 
@@ -362,7 +362,7 @@
 
 .profile-tab--active {
   background: var(--color-pink-dark);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
   box-shadow: none;
 }
 
@@ -414,7 +414,7 @@
 .profile-address-form__button {
   border-radius: 0.25rem;
   background: var(--color-pink-dark);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
   transition: background-color 0.18s ease, transform 0.18s ease;
 }
 

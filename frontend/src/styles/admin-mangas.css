@@ -71,7 +71,7 @@
 .admin-mangas-button--primary {
   border-color: var(--color-pink-dark);
   background: var(--color-pink-dark);
-  color: var(--color-ink);
+  color: var(--color-ink-button);
 }
 
 .admin-mangas-button--primary:hover:not(:disabled) {
@@ -148,7 +148,7 @@
 .admin-mangas-page .checkout-modal__eyebrow,
 .admin-mangas-page .checkout-modal__title,
 .admin-mangas-page .checkout-modal__close {
-  color: inherit;
+  color: var(--color-ink-text);
 }
 
 .admin-mangas-modal .checkout-modal__title {

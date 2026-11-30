@@ -20,6 +20,7 @@ export const updateCartItemBodySchema = z.object({
 });
 
 export const syncCartBodySchema = z.object({
+    syncId: z.uuid({ error: 'syncId must be a valid UUID' }),
     items: z.array(
         z.object({
             mangaId: mangaIdSchema,
