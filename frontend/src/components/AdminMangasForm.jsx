@@ -18,13 +18,34 @@ const emptyForm = {
   demographicCategoryIds: [],
 };
 
-const createSlug = (value) => value
+const slugify = (value) => value
   .normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '')
   .toLowerCase()
   .trim()
   .replace(/[^a-z0-9]+/g, '-')
   .replace(/^-|-$/g, '');
+
+const getVolumeNumber = (value) => {
+  const volume = Number(value);
+  return Number.isInteger(volume) && volume > 0 ? String(volume) : '';
+};
+
+const createSlug = (value, volume) => {
+  const baseSlug = slugify(value);
+  const volumeNumber = getVolumeNumber(volume);
+  if (!baseSlug) return '';
+  return volumeNumber ? `${baseSlug}-${volumeNumber}` : baseSlug;
+};
+
+const ensureSlugHasVolume = (value, volume) => {
+  const baseSlug = slugify(value);
+  const volumeNumber = getVolumeNumber(volume);
+  if (!baseSlug || !volumeNumber) return baseSlug;
+
+  const suffix = `-${volumeNumber}`;
+  return baseSlug.endsWith(suffix) ? baseSlug : `${baseSlug}${suffix}`;
+};
 
 const AdminMangasForm = ({
   categories,
@@ -44,7 +65,14 @@ const AdminMangasForm = ({
     setFormData((currentData) => ({
       ...currentData,
       [name]: value,
-      ...(name === 'name' && !slugWasEdited ? { slug: createSlug(value) } : {}),
+      ...((name === 'name' || name === 'volume') && !slugWasEdited
+        ? {
+          slug: createSlug(
+            name === 'name' ? value : currentData.name,
+            name === 'volume' ? value : currentData.volume,
+          ),
+        }
+        : {}),
     }));
     setError('');
     onFormChange();
@@ -71,7 +99,10 @@ const AdminMangasForm = ({
     event.preventDefault();
     setError('');
 
-    const result = createMangaSchema.safeParse(formData);
+    const result = createMangaSchema.safeParse({
+      ...formData,
+      slug: ensureSlugHasVolume(formData.slug, formData.volume),
+    });
     if (!result.success) {
       setError(result.error.issues[0].message);
       return;
@@ -101,7 +132,7 @@ const AdminMangasForm = ({
           </div>
           <div className="admin-mangas-field">
             <label htmlFor="manga-volume">Volumen</label>
-            <input id="manga-volume" name="volume" value={formData.volume} onChange={handleChange} required maxLength={50} />
+            <input id="manga-volume" name="volume" type="number" min="1" step="1" value={formData.volume} onChange={handleChange} required />
           </div>
           <div className="admin-mangas-field">
             <label htmlFor="manga-author">Autor</label>
