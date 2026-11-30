@@ -26,7 +26,10 @@ const createMangaSchema = z.object({
     .max(255, 'El slug no debe superar los 255 caracteres')
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Usa minúsculas, números y guiones en el slug'),
   description: requiredText('La descripción', 5000),
-  volume: requiredText('El volumen', 50),
+  volume: requiredText('El volumen', 50)
+    .regex(/^\d+$/, 'El volumen debe ser un número entero')
+    .refine((value) => Number(value) > 0, 'El volumen debe ser mayor que cero')
+    .transform((value) => `Vol. ${Number(value)}`),
   author: requiredText('El autor', 150),
   editorial: requiredText('La editorial', 150),
   image_link: z
